@@ -28,7 +28,6 @@ generalRouter.get(
   "/showingMovies",
   cacheMiddleware("cache:showingMovies", 300),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const movieIds = await ScheduleConfig.distinct("movies.movie_id", {
       isActive: true,
     });
@@ -47,7 +46,6 @@ generalRouter.get(
   "/comingMovies",
   cacheMiddleware("cache:comingMovies", 300),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const movieIds = await ScheduleConfig.distinct("movies.movie_id", {
       isActive: true,
     });
@@ -66,7 +64,6 @@ generalRouter.get(
   "/showBanners",
   cacheMiddleware("cache:banners", 600),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const banners = await Banner.find().sort({ createdAt: -1 }).lean();
 
     return sendSuccess(res, "Banners retrieved successfully", banners);
@@ -125,10 +122,7 @@ generalRouter.get(
   "/cinema",
   cacheMiddleware("cache:cinemas", 600),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const cinemas = await Cinema.find().lean();
-    if (res.sendCached)
-      return res.sendCached("All cinemas retrieved successfully", cinemas);
     return sendSuccess(res, "All cinemas retrieved successfully", cinemas);
   }),
 );
@@ -170,10 +164,7 @@ generalRouter.get(
   "/locations",
   cacheMiddleware("cache:locations", 600),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const locations = await Location.find().sort({ _id: 1 }).lean();
-    if (res.sendCached)
-      return res.sendCached("Locations retrieved successfully", locations);
     return sendSuccess(res, "Locations retrieved successfully", locations);
   }),
 );
@@ -182,10 +173,7 @@ generalRouter.get(
   "/theaterByCinema",
   cacheMiddleware("cache:theaterByCinema", 300),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const theaters = await Cinema.find().populate("theaters").lean();
-    if (res.sendCached)
-      return res.sendCached("All theaters retrieved successfully", theaters);
     return sendSuccess(res, "All theaters retrieved successfully", theaters);
   }),
 );
@@ -269,10 +257,7 @@ generalRouter.get(
   "/seatTypes",
   cacheMiddleware("cache:seatTypes", 3600),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const seatTypes = await SeatType.find().lean();
-    if (res.sendCached)
-      return res.sendCached("All seat types retrieved successfully", seatTypes);
     return sendSuccess(res, "All seat types retrieved successfully", seatTypes);
   }),
 );
@@ -281,14 +266,11 @@ generalRouter.get(
   "/promotion/all",
   cacheMiddleware("cache:promotions", 300),
   asyncHandler(async (req, res) => {
-    addCacheHeader(res);
     const promotions = await Promotion.find()
       .select("banner highlight startDate endDate")
       .sort({ startDate: -1 })
       .lean();
 
-    if (res.sendCached)
-      return res.sendCached("Promotions retrieved successfully", promotions);
     return sendSuccess(res, "Promotions retrieved successfully", promotions);
   }),
 );
