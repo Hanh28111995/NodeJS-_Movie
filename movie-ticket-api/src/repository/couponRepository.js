@@ -6,7 +6,9 @@ import Coupons from "../model/couponModel.js";
 export const getAllCoupons = () => Coupons.find().sort({ createdAt: -1 });
 
 export const getCouponsByOwnerId = (userId) =>
-  Coupons.find({ owner_id: userId }).sort({ createdAt: -1 });
+  Coupons.find({
+    $or: [{ owner_id: userId }, { owner_id: null }],
+  }).sort({ createdAt: -1 });
 
 export const createCoupon = (data) => Coupons.create(data);
 
