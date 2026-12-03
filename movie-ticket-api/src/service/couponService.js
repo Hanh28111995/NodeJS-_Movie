@@ -172,6 +172,15 @@ export const listCoupons = async (res) => {
   }
 };
 
+export const listUserCoupons = async (res, userId) => {
+  try {
+    const coupons = await couponRepository.getCouponsByOwnerId(userId);
+    return sendSuccess(res, "Lấy danh sách mã giảm giá thành công", coupons);
+  } catch {
+    return sendServerError(res);
+  }
+};
+
 export const createNewCoupon = async (res, data) => {
   try {
     if (new Date(data.endDate) <= new Date(data.startDate))
