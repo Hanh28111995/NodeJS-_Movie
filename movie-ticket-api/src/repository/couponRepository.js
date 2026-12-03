@@ -8,7 +8,11 @@ export const getAllCoupons = () => Coupons.find().sort({ createdAt: -1 });
 export const getCouponsByOwnerId = (userId) =>
   Coupons.find({
     $or: [{ owner_id: userId }, { owner_id: null }],
-  }).sort({ createdAt: -1 });
+  })
+    .select(
+      "_id code discountPercent maxDiscount minSubtotal startDate endDate",
+    )
+    .sort({ createdAt: -1 });
 
 export const createCoupon = (data) => Coupons.create(data);
 
