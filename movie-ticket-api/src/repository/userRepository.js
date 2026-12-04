@@ -1,4 +1,5 @@
 import User from "../model/userModel.js";
+import FavoriteUsers from "../model/favoriteUserModel.js";
 
 class UserRepository {
   async countDocuments(filters = {}) {
@@ -25,7 +26,21 @@ class UserRepository {
   }
 
   async create(data) {
-    return await User.create(data);
+    const user = await User.create(data);
+    try {
+      await FavoriteUsers.create({ user_id: user._id });
+    } catch (error) {
+      try {
+        await User.deleteOne({ _id: user._id });
+      } catch (rollbackError) {
+        throw new AggregateError(
+          [error, rollbackError],
+          "Could not create a favorite profile or roll back the user",
+        );
+      }
+      throw error;
+    }
+    return user;
   }
 
   async updateById(id, updateData) {
@@ -35,7 +50,11 @@ class UserRepository {
   }
 
   async deleteById(id) {
-    return await User.findByIdAndDelete(id);
+    const deletedUser = await User.findByIdAndDelete(id);
+    if (deletedUser) {
+      await FavoriteUsers.deleteOne({ user_id: deletedUser._id });
+    }
+    return deletedUser;
   }
 }
 

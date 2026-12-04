@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import User from "../model/userModel.js";
+import userRepository from "../repository/userRepository.js";
 import { auth as firebaseAuth } from "../middleware/firebase.js";
 import { sendError } from "../helper/client.js";
 import redisClient from "../config/Redis.js";
@@ -72,13 +73,12 @@ export const register = async (userData) => {
   if (existingUser) throw new Error("Username or Email already exists");
 
   const hashedPassword = await bcrypt.hash(password, 10);
-  const newUser = new User({
+  const newUser = await userRepository.create({
     ...userData,
     password: hashedPassword,
     role: "customer",
   });
 
-  await newUser.save();
   return newUser;
 };
 
@@ -127,7 +127,7 @@ export const googleLogin = async (idToken) => {
     let user = await User.findOne({ email });
 
     if (!user) {
-      user = new User({
+      user = await userRepository.create({
         username:
           name ||
           (email ? email.split("@")[0] : "user") + "_" + uid.substring(0, 5),
@@ -136,7 +136,6 @@ export const googleLogin = async (idToken) => {
         provider: "google",
         role: "customer",
       });
-      await user.save();
     } else if (user.provider === "local") {
       user.provider = "google";
       user.avatar = picture;
