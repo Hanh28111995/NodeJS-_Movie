@@ -14,36 +14,49 @@ const couponSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
-      uppercase: true, // Tự động viết hoa mã giảm giá
+      uppercase: true,
     },
-    discountPercent: {
+    discountType: {
+      type: String,
+      enum: ["percentage", "fixed"],
+      required: true,
+    },
+    discountValue: {
       type: Number,
       required: true,
-      min: 1,
-      max: 100,
+      min: 0,
+      validate: {
+        validator(value) {
+          const discountType =
+            this instanceof mongoose.Query
+              ? this.get("discountType")
+              : this.discountType;
+          return discountType !== "percentage" || value <= 100;
+        },
+        message: "Phần trăm giảm giá không được vượt quá 100",
+      },
     },
     maxDiscount: {
       type: Number,
       required: true,
       min: 0,
     },
-    owner_id: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "users",
-      default: null,
-    },
-    type: {
-      type: String,
-      enum: ["admin", "redeem"],
-      default: "admin",
-    },
     minSubtotal: {
       type: Number,
       default: 0,
+      min: 0,
     },
-    maxUsage: {
+    totalQuantity: {
       type: Number,
-      default: 1,
+      required: true,
+      min: 0,
+      validate: Number.isInteger,
+    },
+    usedCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: Number.isInteger,
     },
     startDate: {
       type: Date,
@@ -53,23 +66,14 @@ const couponSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
-    usedCount: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    active: {
-      type: Boolean,
-      default: true,
-    },
   },
   {
     timestamps: true,
     collection: "coupons",
   },
 );
+
 couponSchema.index({ startDate: 1, endDate: 1 });
-couponSchema.index({ owner_id: 1 });
 
 const Coupons = mongoose.model("coupons", couponSchema);
 

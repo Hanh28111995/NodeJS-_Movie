@@ -4,6 +4,9 @@ import { sendError, sendSuccess, sendServerError } from "../helper/client.js";
 const tierOf = (points) =>
   points >= 10000 ? "Platinum" : points >= 5000 ? "Gold" : points >= 1000 ? "Silver" : "Bronze";
 
+const syncMembershipLevel = (userId, points) =>
+  favoriteRepository.updateMembershipLevel(userId, tierOf(points));
+
 const getOrCreate = async (userId) =>
   (await favoriteRepository.getByUserId(userId)) ||
   favoriteRepository.createProfile(userId);
@@ -39,10 +42,9 @@ export const addOrderToCart = (userId, orderId) =>
 export const earnPoints = async (userId, points) => {
   // gọi từ orderService khi đơn hoàn tất — không trả res
   const profile = await favoriteRepository.addPoints(userId, points);
-  if (profile) {
-    const tier = tierOf(profile.loyaltyPoints);
-    if (tier !== profile.membershipLevel)
-      await favoriteRepository.updateMembershipLevel(userId, tier);
-  }
+  if (profile && tierOf(profile.loyaltyPoints) !== profile.membershipLevel)
+    await syncMembershipLevel(userId, profile.loyaltyPoints);
   return profile;
 };
+
+export const refreshMembershipLevel = syncMembershipLevel;

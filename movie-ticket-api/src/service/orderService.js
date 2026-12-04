@@ -34,7 +34,6 @@ export const createNewOrder = async (res, body, actor = {}) => {
         res,
         {
           COUPON_NOT_FOUND: "Mã không tồn tại",
-          COUPON_INACTIVE: "Mã đã ngừng hoạt động",
           COUPON_EXPIRED: "Mã đã hết hạn",
           COUPON_USED_UP: "Mã đã hết lượt sử dụng",
           COUPON_OWNER_MISMATCH: "Mã giảm giá không thuộc về bạn",

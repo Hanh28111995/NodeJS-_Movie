@@ -29,9 +29,45 @@ export const addPoints = (userId, points) =>
     { new: true },
   );
 
+export const redeemPoints = (userId, points) =>
+  FavoriteUsers.findOneAndUpdate(
+    { user_id: userId, loyaltyPoints: { $gte: points } },
+    { $inc: { loyaltyPoints: -points } },
+    { new: true, runValidators: true },
+  );
+
 export const updateMembershipLevel = (userId, level) =>
   FavoriteUsers.findOneAndUpdate(
     { user_id: userId },
     { $set: { membershipLevel: level } },
     { new: true },
   );
+
+export const addCoupon = (userId, couponId) =>
+  FavoriteUsers.findOneAndUpdate(
+    { user_id: userId },
+    { $addToSet: { coupons: couponId } },
+    { new: true, upsert: true, setDefaultsOnInsert: true },
+  );
+
+export const removeCoupon = (couponId) =>
+  FavoriteUsers.updateMany(
+    { coupons: couponId },
+    { $pull: { coupons: couponId } },
+  );
+
+export const removeCouponFromUser = (userId, couponId) =>
+  FavoriteUsers.findOneAndUpdate(
+    { user_id: userId },
+    { $pull: { coupons: couponId } },
+    { new: true },
+  );
+
+export const removeCouponFromOtherUsers = (userId, couponId) =>
+  FavoriteUsers.updateMany(
+    { user_id: { $ne: userId }, coupons: couponId },
+    { $pull: { coupons: couponId } },
+  );
+
+export const getCouponOwners = (couponId) =>
+  FavoriteUsers.find({ coupons: couponId }).select("user_id");
