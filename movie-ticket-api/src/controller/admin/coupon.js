@@ -12,6 +12,20 @@ export const assignCoupon = (req, res) =>
     res,
     req.params.id,
     req.body.user_id,
+    req.user.id,
+  );
+export const bulkAssignCoupon = (req, res) =>
+  couponService.assignCouponToAudience(
+    res,
+    req.params.id,
+    req.body,
+    req.user.id,
+  );
+export const getCouponAssignments = (req, res) =>
+  couponService.listCouponAssignments(
+    res,
+    req.params.id,
+    req.query,
   );
 export const unassignCoupon = (req, res) =>
   couponService.unassignCouponFromUser(

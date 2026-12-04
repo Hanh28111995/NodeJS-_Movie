@@ -37,12 +37,6 @@ const favoriteUserSchema = new mongoose.Schema(
         ref: "movies", 
       },
     ],
-    coupons: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "coupons",
-      },
-    ],
     cart: {
       type: [
         new mongoose.Schema(
@@ -67,8 +61,6 @@ const favoriteUserSchema = new mongoose.Schema(
     collection: "favorite_users",
   }
 );
-
-favoriteUserSchema.index({ coupons: 1 });
 
 const FavoriteUsers = mongoose.model("favorite_users", favoriteUserSchema);
 

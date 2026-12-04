@@ -2,8 +2,39 @@ import FavoriteUsers from "../model/favoriteUserModel.js";
 
 export const getByUserId = (userId) => FavoriteUsers.findOne({ user_id: userId });
 
+export const getAllProfiles = ({ skip, limit }) =>
+  FavoriteUsers.find()
+    .populate("user_id", "username email userphone role")
+    .sort({ updatedAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+export const countProfiles = () => FavoriteUsers.countDocuments();
+
+export const getPopulatedProfileByUserId = (userId) =>
+  FavoriteUsers.findOne({ user_id: userId })
+    .populate("user_id", "username email userphone role")
+    .lean();
+
+export const updateProfileByUserId = (userId, data) =>
+  FavoriteUsers.findOneAndUpdate(
+    { user_id: userId },
+    { $set: data },
+    { new: true, runValidators: true },
+  )
+    .populate("user_id", "username email userphone role")
+    .lean();
+
 export const createProfile = (userId) =>
   FavoriteUsers.create({ user_id: userId });
+
+export const ensureProfile = (userId) =>
+  FavoriteUsers.findOneAndUpdate(
+    { user_id: userId },
+    { $setOnInsert: { user_id: userId } },
+    { new: true, upsert: true, setDefaultsOnInsert: true },
+  );
 
 export const addToCart = (userId, item) =>
   FavoriteUsers.findOneAndUpdate(
@@ -42,32 +73,3 @@ export const updateMembershipLevel = (userId, level) =>
     { $set: { membershipLevel: level } },
     { new: true },
   );
-
-export const addCoupon = (userId, couponId) =>
-  FavoriteUsers.findOneAndUpdate(
-    { user_id: userId },
-    { $addToSet: { coupons: couponId } },
-    { new: true, upsert: true, setDefaultsOnInsert: true },
-  );
-
-export const removeCoupon = (couponId) =>
-  FavoriteUsers.updateMany(
-    { coupons: couponId },
-    { $pull: { coupons: couponId } },
-  );
-
-export const removeCouponFromUser = (userId, couponId) =>
-  FavoriteUsers.findOneAndUpdate(
-    { user_id: userId },
-    { $pull: { coupons: couponId } },
-    { new: true },
-  );
-
-export const removeCouponFromOtherUsers = (userId, couponId) =>
-  FavoriteUsers.updateMany(
-    { user_id: { $ne: userId }, coupons: couponId },
-    { $pull: { coupons: couponId } },
-  );
-
-export const getCouponOwners = (couponId) =>
-  FavoriteUsers.find({ coupons: couponId }).select("user_id");

@@ -15,6 +15,7 @@ import adminOrderRouter from "./order.js";
 import adminCouponRouter from "./coupon.js";
 import adminShiftRouter from "./shift.js";
 import adminStaffShiftRouter from "./staffShift.js";
+import adminFavoriteRouter from "./favorite.js";
 
 const adminRouter = express.Router();
 
@@ -33,6 +34,7 @@ adminRouter.use("/order", adminOrderRouter);
 adminRouter.use("/shift", adminShiftRouter);
 adminRouter.use("/staff-shift", adminStaffShiftRouter);
 adminRouter.use("/coupon", adminCouponRouter);
+adminRouter.use("/favorite", adminFavoriteRouter);
 
 
 export default adminRouter;

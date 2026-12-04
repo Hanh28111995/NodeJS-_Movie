@@ -1,5 +1,7 @@
+import mongoose from "mongoose";
 import Coupons from "../model/couponModel.js";
 import FavoriteUsers from "../model/favoriteUserModel.js";
+import CouponAssignments from "../model/couponAssignmentModel.js";
 
 // ==========================================
 // 1. Admin quản lý coupon
@@ -7,40 +9,63 @@ import FavoriteUsers from "../model/favoriteUserModel.js";
 export const getAllCoupons = async () => {
   const coupons = await Coupons.find().sort({ createdAt: -1 }).lean();
   const couponIds = coupons.map((coupon) => coupon._id);
-  const ownerProfiles = await FavoriteUsers.find({
-    coupons: { $in: couponIds },
-  })
-    .select("user_id coupons")
-    .lean();
-  const ownersByCouponId = new Map();
-
-  for (const profile of ownerProfiles) {
+  const [assignmentCounts, legacyProfiles] = await Promise.all([
+    CouponAssignments.aggregate([
+      { $match: { couponId: { $in: couponIds }, status: "active" } },
+      { $group: { _id: "$couponId", count: { $sum: 1 } } },
+    ]),
+    FavoriteUsers.collection
+      .find(
+        { coupons: { $in: couponIds } },
+        { projection: { coupons: 1 } },
+      )
+      .toArray(),
+  ]);
+  const countsByCouponId = new Map(
+    assignmentCounts.map(({ _id, count }) => [String(_id), count]),
+  );
+  for (const profile of legacyProfiles) {
     for (const couponId of profile.coupons) {
-      ownersByCouponId.set(String(couponId), profile.user_id);
+      const key = String(couponId);
+      countsByCouponId.set(key, (countsByCouponId.get(key) ?? 0) + 1);
     }
   }
 
   return coupons.map((coupon) => ({
     ...coupon,
-    assignedUserId: ownersByCouponId.get(String(coupon._id)) ?? null,
+    assignedCount: countsByCouponId.get(String(coupon._id)) ?? 0,
   }));
 };
 
 export const getCouponsByOwnerId = async (userId) => {
-  const [userProfile, assignedCouponIds] = await Promise.all([
-    FavoriteUsers.findOne({ user_id: userId }).select("coupons"),
-    FavoriteUsers.distinct("coupons"),
-  ]);
-  const userCouponIds = userProfile?.coupons ?? [];
+  const [userCouponIds, legacyProfile, assignedCouponIds, legacyAssignedIds] =
+    await Promise.all([
+      CouponAssignments.distinct("couponId", { userId, status: "active" }),
+      FavoriteUsers.collection.findOne(
+        { user_id: new mongoose.Types.ObjectId(userId) },
+        { projection: { coupons: 1 } },
+      ),
+      CouponAssignments.distinct("couponId"),
+      FavoriteUsers.collection.distinct("coupons"),
+    ]);
+  const visibleCouponIds = [
+    ...userCouponIds,
+    ...(legacyProfile?.coupons ?? []),
+  ];
+  const assignedIds = [
+    ...new Map(
+      [...assignedCouponIds, ...legacyAssignedIds].map((id) => [String(id), id]),
+    ).values(),
+  ];
 
   return Coupons.find({
     $or: [
-      { _id: { $in: userCouponIds } },
-      { _id: { $nin: assignedCouponIds } },
+      { _id: { $in: visibleCouponIds } },
+      { _id: { $nin: assignedIds } },
     ],
   })
     .select(
-    "_id code discountType discountValue maxDiscount minSubtotal totalQuantity usedCount startDate endDate",
+      "_id code discountType discountValue maxDiscount minSubtotal totalQuantity usedCount startDate endDate",
     )
     .sort({ createdAt: -1 });
 };
