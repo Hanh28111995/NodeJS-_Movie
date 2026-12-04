@@ -40,7 +40,7 @@ export const getCouponsByOwnerId = async (userId) => {
     ],
   })
     .select(
-      "_id coupon_id code discountType discountValue maxDiscount minSubtotal totalQuantity usedCount startDate endDate",
+    "_id code discountType discountValue maxDiscount minSubtotal totalQuantity usedCount startDate endDate",
     )
     .sort({ createdAt: -1 });
 };

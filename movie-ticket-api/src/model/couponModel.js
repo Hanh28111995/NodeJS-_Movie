@@ -1,14 +1,7 @@
 import mongoose from "mongoose";
-import { nanoid } from "nanoid";
 
 const couponSchema = new mongoose.Schema(
   {
-    coupon_id: {
-      type: String,
-      default: () => nanoid(10),
-      unique: true,
-      trim: true,
-    },
     code: {
       type: String,
       required: true,
