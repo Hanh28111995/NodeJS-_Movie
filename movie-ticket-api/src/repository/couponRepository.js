@@ -61,7 +61,10 @@ export const getCouponsByOwnerId = async (userId) => {
   return Coupons.find({
     $or: [
       { _id: { $in: visibleCouponIds } },
-      { _id: { $nin: assignedIds } },
+      {
+        _id: { $nin: assignedIds },
+        isPublic: { $ne: false },
+      },
     ],
   })
     .select(

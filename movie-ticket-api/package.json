@@ -9,7 +9,8 @@
     "dev": "nodemon index.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "migrate:coupon-assignments": "node src/scripts/migrateCouponAssignments.js"
+    "migrate:coupon-assignments": "node src/scripts/migrateCouponAssignments.js",
+    "migrate:redeemed-coupon-visibility": "node src/scripts/migrateRedeemedCouponVisibility.js"
   },
   "author": "",
   "license": "ISC",

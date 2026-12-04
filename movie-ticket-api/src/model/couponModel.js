@@ -9,6 +9,10 @@ const couponSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    isPublic: {
+      type: Boolean,
+      default: true,
+    },
     discountType: {
       type: String,
       enum: ["percentage", "fixed"],

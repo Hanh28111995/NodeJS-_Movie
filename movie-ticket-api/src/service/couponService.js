@@ -46,6 +46,7 @@ export const calculateDiscount = async (code, subtotal, userId) => {
   const isAllowed = await couponAssignmentRepository.isAllowedForUser(
     coupon._id,
     userId,
+    { isPublic: coupon.isPublic },
   );
   if (!isAllowed) {
     throw new Error("COUPON_OWNER_MISMATCH");

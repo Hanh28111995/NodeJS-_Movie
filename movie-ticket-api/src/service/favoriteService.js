@@ -84,6 +84,7 @@ export const redeemPointsForCoupon = async (userId, points) => {
     );
     coupon = await couponRepository.createCoupon({
       code: `POINTS-${nanoid(10).toUpperCase()}`,
+      isPublic: false,
       discountType: "fixed",
       discountValue,
       maxDiscount: discountValue,

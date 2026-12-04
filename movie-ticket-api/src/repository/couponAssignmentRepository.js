@@ -5,7 +5,11 @@ import User from "../model/userModel.js";
 
 const BULK_WRITE_SIZE = 500;
 
-export const isAllowedForUser = async (couponId, userId) => {
+export const isAllowedForUser = async (
+  couponId,
+  userId,
+  { isPublic = true } = {},
+) => {
   const [hasAssignments, assignedToUser, hasLegacyAssignments, legacyForUser] =
     await Promise.all([
       CouponAssignments.exists({ couponId }),
@@ -20,7 +24,8 @@ export const isAllowedForUser = async (couponId, userId) => {
       ),
     ]);
 
-  if (!hasAssignments && !hasLegacyAssignments) return true;
+  if (!hasAssignments && !hasLegacyAssignments)
+    return isPublic;
   return Boolean(assignedToUser || legacyForUser);
 };
 
